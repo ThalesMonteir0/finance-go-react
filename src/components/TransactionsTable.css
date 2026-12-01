@@ -44,14 +44,28 @@
   text-align: right;
 }
 
-.transactions-table__amount--in {
-  color: #2e9e5b;
-  font-weight: 600;
-}
-
-.transactions-table__amount--out {
+.transactions-table__amount {
   color: #e5484d;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.transactions-table__count {
+  margin-left: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.transactions-table__cnpj {
+  display: block;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.transactions-table__description {
+  color: var(--text) !important;
+  font-size: 13px;
 }
 
 .badge {
@@ -60,14 +74,4 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-}
-
-.badge--in {
-  color: #2e9e5b;
-  background: rgba(46, 158, 91, 0.12);
-}
-
-.badge--out {
-  color: #e5484d;
-  background: rgba(229, 72, 77, 0.12);
 }

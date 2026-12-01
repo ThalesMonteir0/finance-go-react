@@ -1,0 +1,45 @@
+.edit-account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.edit-account-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.edit-account-form__field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.edit-account-form__field input,
+.edit-account-form__field select {
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.edit-account-form__error {
+  font-size: 13px;
+  color: #e5484d;
+}
+
+.edit-account-form__status {
+  margin: 0;
+  font-size: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.edit-account-form__status--error {
+  color: #e5484d;
+  background: rgba(229, 72, 77, 0.12);
+}

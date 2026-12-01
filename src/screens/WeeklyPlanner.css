@@ -1,0 +1,147 @@
+.weekly-planner {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px 24px;
+  text-align: left;
+}
+
+.weekly-planner__title {
+  margin: 0;
+  font-size: 32px;
+}
+
+.weekly-planner__subtitle {
+  color: var(--text);
+  margin-top: -12px;
+}
+
+.weekly-planner__form {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.weekly-planner__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 240px;
+  width: 100%;
+}
+
+.weekly-planner__field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.weekly-planner__field input {
+  font: inherit;
+  font-size: 15px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+  color-scheme: inherit;
+}
+
+.weekly-planner__error {
+  font-size: 13px;
+  color: #e5484d;
+}
+
+.weekly-planner__results {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 900px;
+}
+
+.weekly-planner__days {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--text);
+  background: var(--code-bg);
+  box-shadow: var(--shadow);
+}
+
+.weekly-planner__days-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  color: var(--text);
+}
+
+.weekly-planner__days-value {
+  font-family: var(--heading);
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.weekly-planner__days-hint {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.weekly-planner__weeks {
+  max-width: 900px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  padding: 20px;
+}
+
+.weekly-planner__weeks-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.weekly-planner__weeks ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.weekly-planner__week {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 16px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-h);
+}
+
+.weekly-planner__week:last-child {
+  border-bottom: 0;
+}
+
+.weekly-planner__week-days {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.weekly-planner__week-amount {
+  min-width: 110px;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 768px) {
+  .weekly-planner__results {
+    grid-template-columns: 1fr;
+  }
+
+  .weekly-planner__field {
+    max-width: none;
+  }
+}

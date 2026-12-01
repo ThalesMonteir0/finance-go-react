@@ -1,0 +1,50 @@
+.monthly-summary {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  padding: 20px;
+  text-align: left;
+}
+
+.monthly-summary__title {
+  margin: 0 0 16px;
+}
+
+.monthly-summary__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.monthly-summary__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.monthly-summary__item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.monthly-summary__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.monthly-summary__value {
+  font-family: var(--heading);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.monthly-summary__hint {
+  font-size: 12px;
+  color: var(--text);
+}

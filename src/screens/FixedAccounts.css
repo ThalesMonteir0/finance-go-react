@@ -1,0 +1,221 @@
+.fixed-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px 24px;
+  text-align: left;
+}
+
+.fixed-accounts__title {
+  margin: 0;
+  font-size: 32px;
+}
+
+.fixed-accounts__subtitle {
+  color: var(--text);
+  margin-top: -12px;
+}
+
+.fixed-accounts__form {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.fixed-accounts__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 220px;
+  width: 100%;
+}
+
+.fixed-accounts__field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.fixed-accounts__field input,
+.fixed-accounts__field select {
+  font: inherit;
+  font-size: 15px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.required {
+  color: #e5484d;
+}
+
+.fixed-accounts__error {
+  font-size: 13px;
+  color: #e5484d;
+}
+
+.fixed-accounts__api-error {
+  margin: 0;
+  max-width: 480px;
+  font-size: 14px;
+  color: #e5484d;
+  background: rgba(229, 72, 77, 0.12);
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.fixed-accounts__message {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.fixed-accounts__content {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) minmax(0, 520px);
+  gap: 20px;
+  align-items: start;
+}
+
+.fixed-accounts__list {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  padding: 20px;
+}
+
+.fixed-accounts__totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-content: start;
+}
+
+/* Sem salário, a coluna "Resta" vira um aviso ocupando as 3 linhas de cards. */
+.fixed-accounts__remaining--empty {
+  grid-column: 2;
+  grid-row: 2 / span 3;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+  padding: 20px;
+}
+
+.fixed-accounts__remaining-title {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+@media (max-width: 1100px) {
+  .fixed-accounts__content {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fixed-accounts__totals .budget-card {
+  padding: 16px;
+}
+
+.fixed-accounts__totals .budget-card__amount {
+  font-size: 24px;
+  letter-spacing: -0.4px;
+}
+
+
+.fixed-accounts__list-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.fixed-accounts__list-title {
+  margin: 0;
+}
+
+.fixed-accounts__summary {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.fixed-accounts__unmark-all {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.fixed-accounts__scroll {
+  overflow-x: auto;
+}
+
+.fixed-accounts table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.fixed-accounts th {
+  text-align: left;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  color: var(--text);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.fixed-accounts td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-h);
+}
+
+.fixed-accounts__row--paid td {
+  color: var(--text);
+  text-decoration: line-through;
+  text-decoration-color: var(--border);
+}
+
+.fixed-accounts__paid-col {
+  width: 48px;
+  text-align: center;
+}
+
+.fixed-accounts__paid-col input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.fixed-accounts__amount-col {
+  text-align: right;
+}
+
+.fixed-accounts__actions-col {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.fixed-accounts__edit-button {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.badge {
+  display: inline-flex;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .fixed-accounts__form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .fixed-accounts__field {
+    max-width: none;
+  }
+}

@@ -1,45 +1,55 @@
 import { formatCurrencyBRL, formatDateBRL } from '../utils/format'
 import './TransactionsTable.css'
 
-function TransactionsTable({ transactions }) {
-  const sorted = [...transactions].sort(
-    (a, b) => new Date(b.Date) - new Date(a.Date),
-  )
+// transactions: [{ data, descricao, estabelecimento, cnpj, categoria, valor }]
+function TransactionsTable({ transactions, colors }) {
+  const sorted = [...transactions].sort((a, b) => b.data.localeCompare(a.data))
 
   return (
     <div className="transactions-table">
-      <h2 className="transactions-table__title">Transações</h2>
+      <h2 className="transactions-table__title">
+        Transações <span className="transactions-table__count">{sorted.length}</span>
+      </h2>
       <div className="transactions-table__scroll">
         <table>
           <thead>
             <tr>
               <th>Data</th>
-              <th>Descrição</th>
-              <th>Tipo</th>
+              <th>Estabelecimento</th>
+              <th>Descrição no extrato</th>
+              <th>Categoria</th>
               <th className="transactions-table__amount-col">Valor</th>
             </tr>
           </thead>
           <tbody>
-            {sorted.map((tx, index) => (
-              <tr key={`${tx.Date}-${tx.Description}-${index}`}>
-                <td>{formatDateBRL(tx.Date)}</td>
-                <td>{tx.Description}</td>
-                <td>
-                  <span
-                    className={`badge badge--${tx.Type === 'IN' ? 'in' : 'out'}`}
-                  >
-                    {tx.Type === 'IN' ? 'Entrada' : 'Saída'}
-                  </span>
-                </td>
-                <td
-                  className={`transactions-table__amount-col transactions-table__amount transactions-table__amount--${
-                    tx.Amount >= 0 ? 'in' : 'out'
-                  }`}
-                >
-                  {formatCurrencyBRL(tx.Amount)}
-                </td>
-              </tr>
-            ))}
+            {sorted.map((tx, index) => {
+              const color = colors[tx.categoria]
+              return (
+                <tr key={`${tx.data}-${tx.descricao}-${index}`}>
+                  <td>{formatDateBRL(tx.data)}</td>
+                  <td>
+                    {tx.estabelecimento ?? '—'}
+                    {tx.cnpj && (
+                      <span className="transactions-table__cnpj">{tx.cnpj}</span>
+                    )}
+                  </td>
+                  <td className="transactions-table__description">
+                    {tx.descricao}
+                  </td>
+                  <td>
+                    <span
+                      className="badge"
+                      style={{ color, background: `${color}1f` }}
+                    >
+                      {tx.categoria}
+                    </span>
+                  </td>
+                  <td className="transactions-table__amount-col transactions-table__amount">
+                    {formatCurrencyBRL(tx.valor)}
+                  </td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </div>

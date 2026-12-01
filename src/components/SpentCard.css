@@ -30,3 +30,8 @@
     font-size: 32px;
   }
 }
+
+.spent-card__hint {
+  font-size: 13px;
+  color: var(--text);
+}

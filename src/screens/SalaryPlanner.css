@@ -1,0 +1,96 @@
+.salary-planner {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px 24px;
+  text-align: left;
+}
+
+.salary-planner__title {
+  margin: 0;
+  font-size: 32px;
+}
+
+.salary-planner__subtitle {
+  color: var(--text);
+  margin-top: -12px;
+}
+
+.salary-planner__form {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.salary-planner__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 280px;
+  width: 100%;
+}
+
+.salary-planner__field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.salary-planner__field input {
+  font: inherit;
+  font-size: 15px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.salary-planner__error {
+  font-size: 13px;
+  color: #e5484d;
+}
+
+.salary-planner__api-error {
+  margin: 0;
+  max-width: 480px;
+  font-size: 14px;
+  color: #e5484d;
+  background: rgba(229, 72, 77, 0.12);
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.salary-planner__results {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 900px;
+}
+
+.salary-planner__insights {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 900px;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .salary-planner__form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .salary-planner__field {
+    max-width: none;
+  }
+
+  .salary-planner__results {
+    grid-template-columns: 1fr;
+  }
+
+  .salary-planner__insights {
+    grid-template-columns: 1fr;
+  }
+}

@@ -6,19 +6,18 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from 'recharts'
-import './EstablishmentPieChart.css'
+import './CategoryPieChart.css'
 
-const COLORS = ['#aa3bff', '#2e9e5b', '#f5a623', '#3b9dff', '#e5484d', '#00b8a9']
-
-function EstablishmentPieChart({ data }) {
+// data: [{ categoria, porcentagem }]; colors: { [categoria]: cor }
+function CategoryPieChart({ data, colors }) {
   const chartData = data.map((item) => ({
-    name: item.estabelecimento,
+    name: item.categoria,
     value: item.porcentagem,
   }))
 
   return (
     <div className="pie-card">
-      <h2 className="pie-card__title">Gasto por estabelecimento</h2>
+      <h2 className="pie-card__title">Gasto por categoria</h2>
       <ResponsiveContainer width="100%" height={320}>
         <PieChart>
           <Pie
@@ -28,10 +27,12 @@ function EstablishmentPieChart({ data }) {
             cx="50%"
             cy="50%"
             outerRadius={110}
-            label={({ value }) => `${value.toFixed(1)}%`}
+            // Sem animação o gráfico aparece na hora; as porcentagens ficam
+            // na legenda (o recharts só desenha rótulos após a animação).
+            isAnimationActive={false}
           >
-            {chartData.map((entry, index) => (
-              <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
+            {chartData.map((entry) => (
+              <Cell key={entry.name} fill={colors[entry.name]} />
             ))}
           </Pie>
           <Tooltip
@@ -42,6 +43,9 @@ function EstablishmentPieChart({ data }) {
             verticalAlign="middle"
             align="right"
             wrapperStyle={{ fontSize: 13 }}
+            formatter={(name, entry) =>
+              `${name} · ${entry.payload.value.toFixed(1).replace('.', ',')}%`
+            }
           />
         </PieChart>
       </ResponsiveContainer>
@@ -49,4 +53,4 @@ function EstablishmentPieChart({ data }) {
   )
 }
 
-export default EstablishmentPieChart
+export default CategoryPieChart

@@ -1,0 +1,77 @@
+.import-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.import-form__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.import-form__steps p {
+  margin: 0;
+}
+
+.import-form__copy {
+  align-self: flex-start;
+}
+
+.import-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.import-form__field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.import-form__json,
+.import-form__prompt,
+.import-form__field input[type='file'] {
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.import-form__json,
+.import-form__prompt {
+  font-family: var(--mono);
+  font-size: 13px;
+  min-height: 180px;
+  resize: vertical;
+}
+
+.import-form__prompt {
+  min-height: 120px;
+}
+
+.import-form__file-name {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.import-form__error {
+  font-size: 13px;
+  color: #e5484d;
+}
+
+.import-form__status {
+  margin: 0;
+  font-size: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #e5484d;
+  background: rgba(229, 72, 77, 0.12);
+  overflow-wrap: anywhere;
+}

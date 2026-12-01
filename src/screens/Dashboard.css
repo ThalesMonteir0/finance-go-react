@@ -13,7 +13,7 @@
 
 .dashboard__top {
   display: grid;
-  grid-template-columns: minmax(220px, 320px) 1fr;
+  grid-template-columns: minmax(260px, 360px) 1fr;
   gap: 24px;
   align-items: start;
 }
@@ -24,8 +24,10 @@
   gap: 12px;
 }
 
-.dashboard__analyze-button {
-  align-self: flex-start;
+.dashboard__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .dashboard__empty-state {

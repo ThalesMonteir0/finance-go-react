@@ -14,10 +14,3 @@ export function formatDateBRL(isoDate) {
     timeZone: 'UTC',
   }).format(date)
 }
-
-// Converte uma data de input (YYYY-MM-DD) para o formato DD/MM/YYYY
-// esperado pela API de upload de fatura.
-export function toApiDate(inputDate) {
-  const [year, month, day] = inputDate.split('-')
-  return `${day}/${month}/${year}`
-}
