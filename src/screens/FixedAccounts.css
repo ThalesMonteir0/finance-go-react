@@ -201,6 +201,68 @@
   font-size: 13px;
 }
 
+.fixed-accounts__delete-button {
+  padding: 6px 12px;
+  font-size: 13px;
+  margin-left: 6px;
+  color: #e5484d;
+}
+
+.fixed-accounts__field--small {
+  max-width: 150px;
+}
+
+.fixed-accounts__installments-col {
+  white-space: nowrap;
+}
+
+/* Parcelas não ficam riscadas junto com a linha paga do mês. */
+.fixed-accounts__row--paid .fixed-accounts__installments-col {
+  text-decoration: none;
+}
+
+.installments {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.installments__stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.installments__step {
+  font: inherit;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.installments__step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.installments__count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  min-width: 36px;
+  text-align: center;
+}
+
+.installments__hint {
+  font-size: 12px;
+  color: var(--text);
+}
+
 .badge {
   display: inline-flex;
   padding: 2px 10px;

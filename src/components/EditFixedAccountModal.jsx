@@ -2,20 +2,36 @@ import { useState } from 'react'
 import Modal from './Modal'
 import { updateFixedAccount } from '../api/fixedAccounts'
 import { ACCOUNT_TYPES } from '../data/accountTypes'
+import { parseInstallmentInputs } from '../utils/installments'
 import './EditFixedAccountModal.css'
 
-const initialFieldErrors = { name: '', amount: '' }
+const initialFieldErrors = {
+  name: '',
+  amount: '',
+  totalInstallments: '',
+  paidInstallments: '',
+}
 
 function EditFixedAccountModal({ account, onClose, onSaved }) {
   const [name, setName] = useState(account.conta)
   const [amount, setAmount] = useState(String(account.valor))
   const [type, setType] = useState(account.tipo)
+  const [totalInstallments, setTotalInstallments] = useState(
+    account.total_parcelas != null ? String(account.total_parcelas) : '',
+  )
+  const [paidInstallments, setPaidInstallments] = useState(
+    account.total_parcelas != null ? String(account.parcelas_pagas ?? 0) : '',
+  )
   const [fieldErrors, setFieldErrors] = useState(initialFieldErrors)
   const [status, setStatus] = useState('idle') // idle | submitting | error
   const [errorMessage, setErrorMessage] = useState('')
 
   function validate() {
-    const nextErrors = { ...initialFieldErrors }
+    const installments = parseInstallmentInputs(
+      totalInstallments,
+      paidInstallments,
+    )
+    const nextErrors = { ...initialFieldErrors, ...installments.errors }
     const parsedAmount = Number(amount.replace(',', '.'))
 
     if (!name.trim()) nextErrors.name = 'Informe o nome da conta.'
@@ -24,12 +40,14 @@ function EditFixedAccountModal({ account, onClose, onSaved }) {
     }
 
     setFieldErrors(nextErrors)
-    return Object.values(nextErrors).every((message) => !message)
+    const valid = Object.values(nextErrors).every((message) => !message)
+    return valid ? installments : null
   }
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (!validate()) return
+    const installments = validate()
+    if (!installments) return
 
     setStatus('submitting')
     try {
@@ -38,6 +56,11 @@ function EditFixedAccountModal({ account, onClose, onSaved }) {
         amount: Number(amount.replace(',', '.')),
         type,
         paid: account.pago,
+        totalInstallments: installments.totalInstallments,
+        paidInstallments:
+          installments.totalInstallments != null
+            ? installments.paidInstallments
+            : undefined,
       })
       onSaved(updated)
       onClose()
@@ -138,6 +161,54 @@ function EditFixedAccountModal({ account, onClose, onSaved }) {
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="edit-account-form__row">
+          <div className="edit-account-form__field">
+            <label htmlFor="edit-account-installments">Nº de parcelas</label>
+            <input
+              id="edit-account-installments"
+              type="number"
+              min="1"
+              max="360"
+              step="1"
+              inputMode="numeric"
+              placeholder="Vazio = sem fim"
+              value={totalInstallments}
+              onChange={(event) => {
+                setTotalInstallments(event.target.value)
+                setFieldErrors((prev) => ({ ...prev, totalInstallments: '' }))
+              }}
+            />
+            {fieldErrors.totalInstallments && (
+              <span className="edit-account-form__error">
+                {fieldErrors.totalInstallments}
+              </span>
+            )}
+          </div>
+
+          <div className="edit-account-form__field">
+            <label htmlFor="edit-account-paid-installments">Já pagas</label>
+            <input
+              id="edit-account-paid-installments"
+              type="number"
+              min="0"
+              step="1"
+              inputMode="numeric"
+              placeholder="0"
+              disabled={!totalInstallments.trim()}
+              value={paidInstallments}
+              onChange={(event) => {
+                setPaidInstallments(event.target.value)
+                setFieldErrors((prev) => ({ ...prev, paidInstallments: '' }))
+              }}
+            />
+            {fieldErrors.paidInstallments && (
+              <span className="edit-account-form__error">
+                {fieldErrors.paidInstallments}
+              </span>
+            )}
+          </div>
         </div>
 
         {status === 'error' && (

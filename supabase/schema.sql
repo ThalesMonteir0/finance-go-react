@@ -28,6 +28,18 @@ create table if not exists public.contas_fixas (
   pago boolean not null default false
 );
 
+-- Parcelamento (opcional): total_parcelas null = conta recorrente sem fim;
+-- com valor, a conta é parcelada (ex.: compra em 4x) e parcelas_pagas conta
+-- quantas já foram quitadas. Idempotente para bancos já criados.
+alter table public.contas_fixas
+  add column if not exists total_parcelas integer check (total_parcelas is null or total_parcelas > 0),
+  add column if not exists parcelas_pagas integer not null default 0 check (parcelas_pagas >= 0);
+
+alter table public.contas_fixas drop constraint if exists contas_fixas_parcelas_pagas_max;
+alter table public.contas_fixas
+  add constraint contas_fixas_parcelas_pagas_max
+  check (total_parcelas is null or parcelas_pagas <= total_parcelas);
+
 create index if not exists idx_contas_fixas_usuario_id on public.contas_fixas (usuario_id);
 
 alter table public.usuarios enable row level security;

@@ -8,18 +8,37 @@
 import { getSupabaseAdmin } from '../lib/supabase/admin'
 
 export class NotFoundError extends Error {}
+export class ValidationError extends Error {}
 
-const SELECT_COLUMNS = 'id, conta, valor, usuario_id, tipo, pago'
+const SELECT_COLUMNS =
+  'id, conta, valor, usuario_id, tipo, pago, total_parcelas, parcelas_pagas'
 
-export async function create(userId, { name, amount, type }) {
+// 23514 = check_violation (ex.: parcelas_pagas > total_parcelas).
+function mapError(error) {
+  if (error?.code === '23514') {
+    return new ValidationError('parcelas_pagas cannot exceed total_parcelas')
+  }
+  return error
+}
+
+export async function create(
+  userId,
+  { name, amount, type, totalInstallments, paidInstallments },
+) {
   const admin = getSupabaseAdmin()
+  const row = { conta: name, valor: amount, usuario_id: userId, tipo: type }
+  if (totalInstallments != null) {
+    row.total_parcelas = totalInstallments
+    row.parcelas_pagas = paidInstallments ?? 0
+  }
+
   const { data, error } = await admin
     .from('contas_fixas')
-    .insert({ conta: name, valor: amount, usuario_id: userId, tipo: type })
+    .insert(row)
     .select(SELECT_COLUMNS)
     .single()
 
-  if (error) throw error
+  if (error) throw mapError(error)
   return data
 }
 
@@ -35,11 +54,24 @@ export async function listByUser(userId) {
   return data ?? []
 }
 
-export async function update(userId, id, { name, amount, type, paid }) {
+// totalInstallments/paidInstallments: undefined = mantém o valor salvo;
+// totalInstallments null = deixa de ser parcelada (zera parcelas_pagas).
+export async function update(
+  userId,
+  id,
+  { name, amount, type, paid, totalInstallments, paidInstallments },
+) {
   const admin = getSupabaseAdmin()
 
   const patch = { conta: name, valor: amount, tipo: type }
   if (paid !== undefined && paid !== null) patch.pago = paid
+  if (totalInstallments !== undefined) {
+    patch.total_parcelas = totalInstallments
+    if (totalInstallments === null) patch.parcelas_pagas = 0
+  }
+  if (paidInstallments !== undefined && totalInstallments !== null) {
+    patch.parcelas_pagas = paidInstallments
+  }
 
   const { data, error } = await admin
     .from('contas_fixas')
@@ -49,7 +81,21 @@ export async function update(userId, id, { name, amount, type, paid }) {
     .select(SELECT_COLUMNS)
     .maybeSingle()
 
-  if (error) throw error
+  if (error) throw mapError(error)
   if (!data) throw new NotFoundError('fixed account not found')
   return data
+}
+
+export async function remove(userId, id) {
+  const admin = getSupabaseAdmin()
+  const { data, error } = await admin
+    .from('contas_fixas')
+    .delete()
+    .eq('id', id)
+    .eq('usuario_id', userId)
+    .select('id')
+    .maybeSingle()
+
+  if (error) throw error
+  if (!data) throw new NotFoundError('fixed account not found')
 }

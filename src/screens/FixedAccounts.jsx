@@ -3,18 +3,38 @@
 import { Fragment, useEffect, useState } from 'react'
 import {
   createFixedAccount,
+  deleteFixedAccount,
   fetchFixedAccounts,
   updateFixedAccount,
 } from '../api/fixedAccounts'
 import { fetchSalary } from '../api/salary'
 import { ACCOUNT_TYPES, getAccountTypeMeta } from '../data/accountTypes'
 import { formatCurrencyBRL } from '../utils/format'
+import {
+  formatMonthYear,
+  isInstallment,
+  lastInstallmentDate,
+  parseInstallmentInputs,
+  remainingInstallments,
+} from '../utils/installments'
 import EditFixedAccountModal from '../components/EditFixedAccountModal'
 import BudgetCard from '../components/BudgetCard'
 import './FixedAccounts.css'
 
-const initialForm = { name: '', amount: '', type: '' }
-const initialFieldErrors = { name: '', amount: '', type: '' }
+const initialForm = {
+  name: '',
+  amount: '',
+  type: '',
+  totalInstallments: '',
+  paidInstallments: '',
+}
+const initialFieldErrors = {
+  name: '',
+  amount: '',
+  type: '',
+  totalInstallments: '',
+  paidInstallments: '',
+}
 
 function FixedAccounts() {
   const [accounts, setAccounts] = useState(null)
@@ -31,6 +51,8 @@ function FixedAccounts() {
   const [unmarkingAll, setUnmarkingAll] = useState(false)
 
   const [editingAccount, setEditingAccount] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
+  const [deleteErrorMessage, setDeleteErrorMessage] = useState('')
 
   const [salaryDistribution, setSalaryDistribution] = useState(null)
   const [salaryErrorMessage, setSalaryErrorMessage] = useState('')
@@ -77,7 +99,11 @@ function FixedAccounts() {
   }
 
   function validate() {
-    const nextErrors = { ...initialFieldErrors }
+    const installments = parseInstallmentInputs(
+      form.totalInstallments,
+      form.paidInstallments,
+    )
+    const nextErrors = { ...initialFieldErrors, ...installments.errors }
     const amount = Number(form.amount.replace(',', '.'))
 
     if (!form.name.trim()) nextErrors.name = 'Informe o nome da conta.'
@@ -87,12 +113,14 @@ function FixedAccounts() {
     if (!form.type) nextErrors.type = 'Selecione o tipo.'
 
     setFieldErrors(nextErrors)
-    return Object.values(nextErrors).every((message) => !message)
+    const valid = Object.values(nextErrors).every((message) => !message)
+    return valid ? installments : null
   }
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (!validate()) return
+    const installments = validate()
+    if (!installments) return
 
     setCreateStatus('submitting')
     try {
@@ -100,6 +128,11 @@ function FixedAccounts() {
         name: form.name.trim(),
         amount: Number(form.amount.replace(',', '.')),
         type: form.type,
+        totalInstallments: installments.totalInstallments ?? undefined,
+        paidInstallments:
+          installments.totalInstallments != null
+            ? installments.paidInstallments
+            : undefined,
       })
       setForm(initialForm)
       setCreateStatus('idle')
@@ -195,6 +228,68 @@ function FixedAccounts() {
     }
   }
 
+  async function handleChangePaidInstallments(account, delta) {
+    const next = (account.parcelas_pagas ?? 0) + delta
+    if (next < 0 || next > account.total_parcelas) return
+
+    setToggleErrorMessage('')
+    setTogglingId(account.id)
+    setAccounts((prev) =>
+      prev.map((item) =>
+        item.id === account.id ? { ...item, parcelas_pagas: next } : item,
+      ),
+    )
+
+    try {
+      const updated = await updateFixedAccount(account.id, {
+        name: account.conta,
+        amount: account.valor,
+        type: account.tipo,
+        paidInstallments: next,
+      })
+      setAccounts((prev) =>
+        prev.map((item) => (item.id === account.id ? updated : item)),
+      )
+    } catch (err) {
+      setAccounts((prev) =>
+        prev.map((item) =>
+          item.id === account.id
+            ? { ...item, parcelas_pagas: account.parcelas_pagas }
+            : item,
+        ),
+      )
+      setToggleErrorMessage(
+        err.response?.data?.message ||
+          err.message ||
+          'Tente novamente em instantes.',
+      )
+    } finally {
+      setTogglingId(null)
+    }
+  }
+
+  async function handleDelete(account) {
+    const confirmed = window.confirm(
+      `Excluir a conta "${account.conta}"? Essa ação não pode ser desfeita.`,
+    )
+    if (!confirmed) return
+
+    setDeleteErrorMessage('')
+    setDeletingId(account.id)
+    try {
+      await deleteFixedAccount(account.id)
+      setAccounts((prev) => prev.filter((item) => item.id !== account.id))
+    } catch (err) {
+      setDeleteErrorMessage(
+        err.response?.data?.message ||
+          err.message ||
+          'Tente novamente em instantes.',
+      )
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   function handleAccountSaved(updated) {
     setAccounts((prev) =>
       prev.map((item) => (item.id === updated.id ? updated : item)),
@@ -233,6 +328,7 @@ function FixedAccounts() {
       <h1 className="fixed-accounts__title">Contas fixas</h1>
       <p className="fixed-accounts__subtitle">
         Cadastre as contas do mês e marque como pagas conforme for quitando.
+        Para compras parceladas, informe o número de parcelas.
       </p>
 
       <form
@@ -296,6 +392,51 @@ function FixedAccounts() {
           )}
         </div>
 
+        <div className="fixed-accounts__field fixed-accounts__field--small">
+          <label htmlFor="account-installments">Nº de parcelas</label>
+          <input
+            id="account-installments"
+            type="number"
+            min="1"
+            max="360"
+            step="1"
+            inputMode="numeric"
+            placeholder="Vazio = sem fim"
+            value={form.totalInstallments}
+            onChange={(event) =>
+              updateField('totalInstallments', event.target.value)
+            }
+          />
+          {fieldErrors.totalInstallments && (
+            <span className="fixed-accounts__error">
+              {fieldErrors.totalInstallments}
+            </span>
+          )}
+        </div>
+
+        {form.totalInstallments.trim() && (
+          <div className="fixed-accounts__field fixed-accounts__field--small">
+            <label htmlFor="account-paid-installments">Já pagas</label>
+            <input
+              id="account-paid-installments"
+              type="number"
+              min="0"
+              step="1"
+              inputMode="numeric"
+              placeholder="0"
+              value={form.paidInstallments}
+              onChange={(event) =>
+                updateField('paidInstallments', event.target.value)
+              }
+            />
+            {fieldErrors.paidInstallments && (
+              <span className="fixed-accounts__error">
+                {fieldErrors.paidInstallments}
+              </span>
+            )}
+          </div>
+        )}
+
         <button
           type="submit"
           className="button button--primary fixed-accounts__submit"
@@ -350,6 +491,12 @@ function FixedAccounts() {
             </p>
           )}
 
+          {deleteErrorMessage && (
+            <p className="fixed-accounts__api-error">
+              Não foi possível excluir a conta. {deleteErrorMessage}
+            </p>
+          )}
+
           {listStatus === 'idle' && accounts?.length === 0 && (
             <p className="fixed-accounts__message">
               Nenhuma conta cadastrada ainda. Adicione a primeira acima.
@@ -364,6 +511,7 @@ function FixedAccounts() {
                     <th className="fixed-accounts__paid-col">Pago</th>
                     <th>Conta</th>
                     <th>Tipo</th>
+                    <th>Parcelas</th>
                     <th className="fixed-accounts__amount-col">Valor</th>
                     <th className="fixed-accounts__actions-col">Ações</th>
                   </tr>
@@ -371,6 +519,8 @@ function FixedAccounts() {
                 <tbody>
                   {accounts.map((account) => {
                     const typeMeta = getAccountTypeMeta(account.tipo)
+                    const remaining = remainingInstallments(account)
+                    const endDate = lastInstallmentDate(account)
                     return (
                       <tr
                         key={account.id}
@@ -403,6 +553,55 @@ function FixedAccounts() {
                             {typeMeta?.label ?? account.tipo}
                           </span>
                         </td>
+                        <td className="fixed-accounts__installments-col">
+                          {isInstallment(account) ? (
+                            <div className="installments">
+                              <div className="installments__stepper">
+                                <button
+                                  type="button"
+                                  className="installments__step"
+                                  onClick={() =>
+                                    handleChangePaidInstallments(account, -1)
+                                  }
+                                  disabled={
+                                    togglingId === account.id ||
+                                    account.parcelas_pagas <= 0
+                                  }
+                                  aria-label={`Desmarcar uma parcela paga de ${account.conta}`}
+                                >
+                                  −
+                                </button>
+                                <span className="installments__count">
+                                  {account.parcelas_pagas}/
+                                  {account.total_parcelas}
+                                </span>
+                                <button
+                                  type="button"
+                                  className="installments__step"
+                                  onClick={() =>
+                                    handleChangePaidInstallments(account, 1)
+                                  }
+                                  disabled={
+                                    togglingId === account.id ||
+                                    remaining === 0
+                                  }
+                                  aria-label={`Marcar mais uma parcela paga de ${account.conta}`}
+                                >
+                                  +
+                                </button>
+                              </div>
+                              <span className="installments__hint">
+                                {remaining === 0
+                                  ? 'Quitada'
+                                  : `${remaining === 1 ? 'Falta 1' : `Faltam ${remaining}`} · até ${formatMonthYear(endDate)}`}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="installments__hint">
+                              Recorrente
+                            </span>
+                          )}
+                        </td>
                         <td className="fixed-accounts__amount-col">
                           {formatCurrencyBRL(account.valor)}
                         </td>
@@ -413,6 +612,16 @@ function FixedAccounts() {
                             onClick={() => setEditingAccount(account)}
                           >
                             Editar
+                          </button>
+                          <button
+                            type="button"
+                            className="button button--ghost fixed-accounts__delete-button"
+                            onClick={() => handleDelete(account)}
+                            disabled={deletingId === account.id}
+                          >
+                            {deletingId === account.id
+                              ? 'Excluindo...'
+                              : 'Excluir'}
                           </button>
                         </td>
                       </tr>
